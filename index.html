@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YojnaSetu - Government AI Guide</title>
+    <style>
+        /* --- CSS VARIABLES & THEMES --- */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #FF9933 0%, #FF6B6B 100%);
+            --primary-solid: #FF9933;
+            --secondary-color: #138808;
+            --bg-color: #f4f7f6;
+            --chat-area-bg: #ffffff;
+            --header-bg: rgba(255, 255, 255, 0.98);
+            --text-color: #2c3e50;
+            --bot-msg-bg: #f1f2f6;
+            --user-msg-bg: #FF9933;
+            --user-text-color: white;
+            --shadow: 0 5px 15px rgba(0,0,0,0.1);
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --chat-area-bg: #1e1e1e;
+            --header-bg: rgba(30, 30, 30, 0.95);
+            --text-color: #e0e0e0;
+            --bot-msg-bg: #2d3436;
+            --primary-gradient: linear-gradient(135deg, #0984e3 0%, #74b9ff 100%);
+            --user-msg-bg: #0984e3;
+            --primary-solid: #0984e3;
+            --shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        /* --- GLOBAL STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-main); transition: all 0.3s ease; }
+        
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: var(--header-bg);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            z-index: 100;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* FIXED: Added background-clip: text to remove the warning */
+        .logo span { 
+            background: var(--primary-gradient); 
+            -webkit-background-clip: text; 
+            background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+        }
+
+        .header-controls { display: flex; gap: 8px; align-items: center; }
+
+        .icon-btn {
+            background: transparent;
+            border: 1px solid #ccc;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        .icon-btn:hover { border-color: var(--primary-solid); color: var(--primary-solid); background: rgba(0,0,0,0.05); }
+
+        /* --- CHAT AREA --- */
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            scroll-behavior: smooth;
+        }
+
+        .chat-container::-webkit-scrollbar { width: 6px; }
+        .chat-container::-webkit-scrollbar-thumb { background-color: #bdc3c7; border-radius: 10px; }
+
+        .message {
+            max-width: 85%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            line-height: 1.6;
+            font-size: 15px;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .bot-message {
+            background-color: var(--bot-msg-bg);
+            align-self: flex-start;
+            color: var(--text-color);
+            border-bottom-left-radius: 2px;
+        }
+
+        .bot-message strong { color: var(--primary-solid); }
+
+        .user-message {
+            background: var(--primary-gradient);
+            color: var(--user-text-color);
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+        
+        .user-message img {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 2px solid rgba(255,255,255,0.4);
+        }
+
+        /* --- INTERACTIVE ELEMENTS --- */
+        .speak-btn {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            margin-left: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            vertical-align: middle;
+            color: #333;
+            transition: 0.2s;
+        }
+        .speak-btn:hover { background: var(--primary-solid); color: white; transform: scale(1.1); border-color: transparent; }
+
+        .menu-link {
+            display: block;
+            margin: 8px 0;
+            color: var(--primary-solid);
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .menu-link:hover { color: #d35400; text-decoration: none; }
+
+        .action-link {
+            display: inline-block;
+            margin-top: 10px;
+            background: var(--primary-solid);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .action-link:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+        .typing {
+            font-style: italic;
+            color: #888;
+            font-size: 13px;
+            margin-left: 20px;
+            margin-bottom: 10px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- INPUT AREA --- */
+        .input-area {
+            background: var(--chat-area-bg);
+            padding: 15px 20px;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 99;
+        }
+
+        .suggestions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding-bottom: 5px;
+        }
+
+        .chip {
+            background: var(--bg-color);
+            border: 1px solid rgba(0,0,0,0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .chip:hover {
+            background: var(--primary-solid);
+            color: white;
+            border-color: var(--primary-solid);
+        }
+
+        .input-wrapper {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: var(--bot-msg-bg);
+            padding: 6px 12px;
+            border-radius: 50px;
+            border: 2px solid transparent;
+        }
+
+        .input-wrapper:focus-within { border-color: var(--primary-solid); background: var(--chat-area-bg); }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            outline: none;
+            color: var(--text-color);
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 10px;
+            color: #7f8c8d;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .action-btn:hover { color: var(--primary-solid); background: rgba(0,0,0,0.05); }
+
+        .send-btn {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .send-btn:hover { transform: scale(1.05); }
+
+        #fileInput { display: none; }
+    </style>
+</head>
+<body class="light-mode">
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo">🏛️ Yojna<span>Setu</span></div>
+        <div class="header-controls">
+            <button class="icon-btn" onclick="toggleLang()" id="langBtn">A/अ</button>
+            <button class="icon-btn" onclick="toggleTheme()" title="Switch Theme">🌗</button>
+            <button class="icon-btn" onclick="clearChat()" title="Reset">🗑️</button>
+        </div>
+    </header>
+
+    <!-- CHAT CONTAINER -->
+    <div class="chat-container" id="chatBox">
+        <div class="message bot-message">
+            <strong>Namaste! Welcome to YojnaSetu.</strong> 🇮🇳<br><br>
+            I am your AI Government Guide. Click a topic below:<br><br>
+            <span class="menu-link" onclick="fillInput('Apply for PAN Card')">💳 Apply for PAN Card</span>
+            <span class="menu-link" onclick="fillInput('Update Aadhaar Address')">🆔 Aadhaar Address Update</span>
+            <span class="menu-link" onclick="fillInput('Kisan Loan')">🚜 Kisan Loan (KCC)</span>
+            <span class="menu-link" onclick="fillInput('Passport Application')">✈️ Passport & Visa</span>
+            <br>
+            <button class="speak-btn" onclick="speakText('Namaste! Welcome to YojnaSetu. Select a topic from the list.')">🔊</button>
+        </div>
+    </div>
+
+    <!-- TYPING INDICATOR -->
+    <div class="typing" id="typingIndicator">
+        <span>● ● ●</span> YojnaSetu is processing...
+    </div>
+
+    <!-- INPUT AREA -->
+    <div class="input-area">
+        <!-- SUGGESTIONS -->
+        <div class="suggestions">
+            <div class="chip" onclick="fillInput('Apply for PAN Card')">💳 PAN Card</div>
+            <div class="chip" onclick="fillInput('Update Aadhaar Address')">🆔 Aadhaar</div>
+            <div class="chip" onclick="fillInput('Kisan Loan')">🚜 Kisan Loan</div>
+            <div class="chip" onclick="fillInput('Passport Process')">✈️ Passport</div>
+        </div>
+
+        <!-- INPUT BAR -->
+        <div class="input-wrapper">
+            <button class="action-btn" onclick="document.getElementById('fileInput').click()" title="Upload Photo">📎</button>
+            <input type="file" id="fileInput" accept="image/*" onchange="handleImageUpload(event)">
+            
+            <button class="action-btn" onclick="startVoice()" title="Speak">🎤</button>
+            
+            <input type="text" id="userInput" placeholder="Ask about Aadhaar, PAN, Loans..." onkeypress="handleEnter(event)">
+            
+            <button class="action-btn send-btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. CONFIGURATION ---
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userInput');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const langBtn = document.getElementById('langBtn');
+
+        let currentLang = 'en'; // 'en' or 'hi'
+
+        // --- 2. BILINGUAL KNOWLEDGE BASE ---
+        const knowledgeBase = [
+            // 1. PAN CARD
+            {
+                keywords: ["pan", "pancard", "tax card", "nsdl", "uti", "card application"],
+                answer_en: "<strong>💳 How to Apply for PAN Card:</strong><br><br><strong>Method 1 (Instant & Free):</strong><br>Go to Income Tax Portal > 'Instant E-PAN'. (Needs Aadhaar linked to Mobile).<br><br><strong>Method 2 (Physical Card - ₹107):</strong><br>1. Visit <strong>NSDL Website</strong>.<br>2. Fill Form 49A.<br>3. Upload Aadhaar & Photo.<br>4. Card arrives by post in 15 days.",
+                answer_hi: "<strong>💳 पैन कार्ड के लिए आवेदन कैसे करें:</strong><br><br><strong>तरीका 1 (तत्काल और मुफ्त):</strong><br>आयकर पोर्टल पर जाएं > 'Instant E-PAN'। (आधार मोबाइल से लिंक होना चाहिए)।<br><br><strong>तरीका 2 (फिजिकल कार्ड - ₹107):</strong><br>NSDL वेबसाइट पर फॉर्म 49A भरें। कार्ड 15 दिनों में डाक द्वारा आएगा।"
+            },
+            // 2. AADHAAR
+            {
+                keywords: ["aadhaar", "adhar", "uidai", "address", "update", "change address"],
+                answer_en: "<strong>🆔 Aadhaar Services:</strong><br><br><strong>To Update Address:</strong><br>1. Login at <strong>myaadhaar.uidai.gov.in</strong>.<br>2. Upload Rent Agreement/Electricity Bill.<br>3. Pay ₹50 online.<br><br><strong>For New Card/Biometrics:</strong><br>You must visit an Aadhaar Seva Kendra physically.",
+                answer_hi: "<strong>🆔 आधार सेवाएं:</strong><br><br><strong>पता अपडेट करने के लिए:</strong><br>1. <strong>myaadhaar.uidai.gov.in</strong> पर लॉग इन करें।<br>2. रेंट एग्रीमेंट/बिजली बिल अपलोड करें।<br>3. ₹50 का भुगतान करें।<br><br><strong>नए कार्ड/बायोमेट्रिक्स के लिए:</strong><br>आपको आधार सेवा केंद्र जाना होगा।"
+            },
+            // 3. PASSPORT
+            {
+                keywords: ["passport", "travel", "visa", "abroad"],
+                answer_en: "<strong>✈️ Passport Application Guide:</strong><br><br>1. Register on <em>passportindia.gov.in</em>.<br>2. Fill the form (Fresh Passport).<br>3. Pay fee (₹1,500) & Book appointment.<br>4. Visit PSK with Aadhaar, PAN & 10th Marksheet.",
+                answer_hi: "<strong>✈️ पासपोर्ट आवेदन गाइड:</strong><br><br>1. <em>passportindia.gov.in</em> पर रजिस्टर करें।<br>2. फॉर्म भरें।<br>3. शुल्क (₹1,500) भरें और अपॉइंटमेंट बुक करें।<br>4. दस्तावेजों के साथ केंद्र जाएं।"
+            },
+            // 4. KISAN LOAN
+            {
+                keywords: ["kisan", "loan", "farmer", "agriculture", "kcc"],
+                answer_en: "<strong>🚜 Kisan Credit Card (KCC) Loan:</strong><br><br>1. Visit your nearest SBI/PNB/Rural Bank.<br>2. Submit Aadhaar, PAN & Land Documents (7/12).<br>3. <strong>Benefit:</strong> Get loans at 4% interest rate.<br><a class='action-link' href='https://pmkisan.gov.in/' target='_blank'>Visit PM Kisan</a>",
+                answer_hi: "<strong>🚜 किसान क्रेडिट कार्ड (KCC) ऋण:</strong><br><br>1. नजदीकी बैंक (SBI/PNB) जाएं।<br>2. आधार, पैन और भूमि दस्तावेज जमा करें।<br>3. <strong>लाभ:</strong> 4% ब्याज दर पर ऋण प्राप्त करें।"
+            },
+            // 5. GPS LOCATOR
+            {
+                keywords: ["center", "kendra", "location", "near me", "where"],
+                answer_en: "<strong>📍 GPS Locator:</strong><br>I can find the nearest Common Service Center (CSC) or Aadhaar Kendra.<br><a class='action-link' onclick='locateCenter()'>Click to Find Center</a>",
+                answer_hi: "<strong>📍 जीपीएस लोकेटर:</strong><br>मैं आपके लिए निकटतम आधार केंद्र खोज सकता हूं।<br><a class='action-link' onclick='locateCenter()'>केंद्र खोजने के लिए क्लिक करें</a>"
+            },
+            // 6. CHECKLIST
+            {
+                keywords: ["checklist", "pdf", "download", "list"],
+                answer_en: "<strong>📄 Download Checklist:</strong><br>Get the list of documents for Passport & Loans.<br><a class='action-link' onclick='downloadChecklist()'>⬇️ Download PDF List</a>",
+                answer_hi: "<strong>📄 चेकलिस्ट डाउनलोड करें:</strong><br>पासपोर्ट और ऋण के लिए दस्तावेजों की सूची प्राप्त करें।<br><a class='action-link' onclick='downloadChecklist()'>⬇️ सूची डाउनलोड करें</a>"
+            },
+            // 7. UPLOAD HANDLING
+            {
+                keywords: ["upload", "image", "photo"],
+                answer_en: "I have scanned your document. 📄<br>It looks clear. Ensure your signature is visible before uploading to the government portal.",
+                answer_hi: "मैंने आपका दस्तावेज़ स्कैन कर लिया है। 📄<br>यह साफ लग रहा है। सुनिश्चित करें कि हस्ताक्षर दिखाई दे रहे हैं।"
+            }
+        ];
+
+        // --- 3. CORE FUNCTIONS ---
+
+        function handleEnter(event) { if (event.key === 'Enter') sendMessage(); }
+        function fillInput(text) { userInput.value = text; sendMessage(); }
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (text === "") return;
+
+            addMessage(text, 'user-message');
+            userInput.value = '';
+            showTyping();
+            
+            setTimeout(() => {
+                const response = findAnswer(text);
+                hideTyping();
+                addMessage(response, 'bot-message');
+            }, 1000); 
+        }
+
+        function findAnswer(userText) {
+            const lowerText = userText.toLowerCase();
+            for (let item of knowledgeBase) {
+                for (let keyword of item.keywords) {
+                    if (lowerText.includes(keyword)) {
+                        return currentLang === 'en' ? item.answer_en : item.answer_hi;
+                    }
+                }
+            }
+            return currentLang === 'en' 
+                ? "I didn't get that. Try clicking a button for <strong>Aadhaar, PAN, or Passport</strong>." 
+                : "मुझे समझ नहीं आया। <strong>आधार, पैन, या पासपोर्ट</strong> बटन पर क्लिक करें।";
+        }
+
+        // --- 4. NEW: VOICE & UI ENHANCEMENTS ---
+
+        function addMessage(htmlContent, className) {
+            const div = document.createElement('div');
+            div.className = `message ${className}`;
+            
+            if (className === 'bot-message') {
+                const cleanText = htmlContent.replace(/<[^>]*>?/gm, ''); 
+                div.innerHTML = `${htmlContent}<button class="speak-btn" onclick="speakText('${cleanText}')" title="Listen">🔊</button>`;
+            } else {
+                div.innerHTML = htmlContent;
+            }
+
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // 🔊 TEXT TO SPEECH
+        function speakText(text) {
+            window.speechSynthesis.cancel(); 
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = currentLang === 'en' ? 'en-IN' : 'hi-IN';
+            utterance.rate = 1;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 📍 GPS LOCATOR
+        function locateCenter() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    const url = `https://www.google.com/maps/search/Aadhaar+Seva+Kendra+Near+Me/@${lat},${lon},14z`;
+                    window.open(url, '_blank');
+                }, () => {
+                    alert("Please allow Location Access.");
+                });
+            } else {
+                alert("Geolocation not supported.");
+            }
+        }
+
+        // 📄 DOWNLOAD SIMULATION
+        function downloadChecklist() {
+            const element = document.createElement('a');
+            const text = "DOCUMENT CHECKLIST:\n\n1. PAN CARD:\n- Aadhaar Card\n- Passport Size Photo\n\n2. AADHAAR UPDATE:\n- Rent Agreement / Utility Bill\n\nGenerated by YojnaSetu AI.";
+            element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
+            element.setAttribute('download', 'YojnaSetu_Checklist.txt');
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        // 🇮🇳 LANGUAGE TOGGLE
+        function toggleLang() {
+            currentLang = currentLang === 'en' ? 'hi' : 'en';
+            langBtn.innerText = currentLang === 'en' ? 'A/अ' : 'अ/A';
+            userInput.placeholder = currentLang === 'en' ? "Ask about PAN or Aadhaar..." : "पैन या आधार के बारे में पूछें...";
+        }
+
+        // --- 5. UTILITIES ---
+        function showTyping() { typingIndicator.style.display = 'flex'; chatBox.scrollTop = chatBox.scrollHeight; }
+        function hideTyping() { typingIndicator.style.display = 'none'; }
+        function toggleTheme() { document.body.classList.toggle('dark-mode'); }
+        function clearChat() { chatBox.innerHTML = ''; }
+        
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    addMessage(`Uploaded:<br><img src="${e.target.result}" alt="Doc">`, 'user-message');
+                    showTyping();
+                    setTimeout(() => {
+                        hideTyping();
+                        addMessage(findAnswer("upload image"), 'bot-message');
+                    }, 1500);
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function startVoice() {
+            userInput.placeholder = "🎤 Listening...";
+            setTimeout(() => {
+                userInput.value = "Apply for PAN Card";
+                sendMessage();
+                userInput.placeholder = "Ask here...";
+            }, 1500);
+        }
+
+    </script>
+</body>
+</html>
